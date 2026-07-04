@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+/*
+ * Shared styles for the extension popup and the PWA.
+ * Tailwind v4 is configured via the @tailwindcss/vite plugin in wxt.config.ts
+ * and vite.web.config.ts — no separate config file needed.
+ */
+
+/* iOS PWA: use the full screen when launched from the home screen. */
+html,
+body {
+  margin: 0;
+  background: theme(colors.slate.50);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Respect iOS safe areas inside a standalone PWA. */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}

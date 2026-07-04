@@ -1,3 +1,26 @@
-build
+# dependencies
 node_modules
+
+# build output
+.output
+.wxt
+dist-web
+build
+
+# golden-vector workspace (regenerated on demand, not part of the shipped app)
+_golden
+
+# legacy build artifacts
 *-bundle.js
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+*.sw?

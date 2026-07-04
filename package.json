@@ -1,21 +1,46 @@
 {
-    "name": "mypass",
-    "version": "0.1.0",
-    "description": "Chrome extension for OneShallPass",
-    "dependencies": {
-        "browserify" : "*",
-        "purepack" : "0.0.16"
-    },
-    "devDependencies": {
-    },
-    "scripts": {
-    },
-    "repository": {
-        "type": "git",
-        "url": "git://github.com/cyfdecyf/mypass.git"
-    },
-    "homepage": "https://github.com/cyfdecyf/mypass",
-    "keywords": [
-    ],
-    "license": "MIT"
+  "name": "mypass",
+  "version": "2.0.0",
+  "description": "Stateless password generator — one passphrase, unique passwords per site.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "compile": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:web": "vite build --config vite.web.config.ts",
+    "dev:web": "vite --config vite.web.config.ts",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@tailwindcss/vite": "^4.3.2",
+    "@tsconfig/svelte": "^5.0.5",
+    "@types/chrome": "^0.1.0",
+    "@wxt-dev/module-svelte": "^2.0.5",
+    "sharp": "^0.35.3",
+    "svelte": "^5.56.4",
+    "svelte-check": "^4.0.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.6.0",
+    "vite": "^7.3.6",
+    "vite-plugin-pwa": "^0.21.0",
+    "vitest": "^2.1.0",
+    "wxt": "^0.20.27"
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "^3.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "spawn-sync"
+    ]
+  }
 }
