@@ -6,6 +6,10 @@ import '../../src/ui/app.css';
 import OptionsManager from '../../src/ui/OptionsManager.svelte';
 import { createGenerator } from '../../src/ui/generator.svelte';
 import { createSites } from '../../src/ui/sites.svelte';
+import { initTheme } from '../../src/ui/theme.svelte';
+
+// Apply the saved theme before mounting to avoid a flash of the wrong scheme.
+initTheme();
 
 const appEl = document.getElementById('app')!;
 const gen = createGenerator({ persist: true });

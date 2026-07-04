@@ -6,11 +6,16 @@ import '../../src/ui/app.css';
 import PasswordForm from '../../src/ui/PasswordForm.svelte';
 import { createGenerator } from '../../src/ui/generator.svelte';
 import { createSites } from '../../src/ui/sites.svelte';
+import { initTheme, createThemeStore } from '../../src/ui/theme.svelte';
 import { parseSite } from '../../src/core/domain';
+
+// Apply the saved theme before mounting to avoid a flash of the wrong scheme.
+initTheme();
 
 const appEl = document.getElementById('app')!;
 const gen = createGenerator({ persist: true });
 const sites = createSites();
+const theme = createThemeStore();
 
 async function seedSiteFromActiveTab() {
   try {
@@ -28,7 +33,7 @@ async function start() {
   await gen.init();
   await seedSiteFromActiveTab();
   if (gen.site) await gen.onSiteChange();
-  mount(PasswordForm, { target: appEl, props: { gen, sites } });
+  mount(PasswordForm, { target: appEl, props: { gen, sites, theme } });
 }
 
 void start();

@@ -207,6 +207,81 @@ export function createGenerator(config: GeneratorConfig) {
     clearKeyCache();
   }
 
+  // ---- Smart tab order ----------------------------------------------------
+  // Desired Tab order across all focusable elements:
+  //   salt → passphrase → site → Copy → username → toggle-plaintext → advanced
+  //
+  // Empty flow inputs come first (so the user fills them in sequence). The Copy
+  // button follows immediately after, so once the last empty field is typed and
+  // Tab is pressed, focus lands on Copy. Already-filled flow inputs are demoted
+  // to after Copy but still before username — so a fully-filled form goes
+  // Copy → username, skipping nothing. Every focusable element gets an explicit
+  // tabindex so the browser never falls back to DOM-order (tabindex 0).
+  const FLOW_FIELDS = ['salt', 'passphrase', 'site'] as const;
+  type FlowField = (typeof FLOW_FIELDS)[number];
+
+  function valueOf(field: FlowField): string {
+    if (field === 'salt') return salt;
+    if (field === 'passphrase') return passphrase;
+    return site;
+  }
+
+  // Reactive: recomputes whenever salt/passphrase/site change.
+  // Returns explicit indices for every focusable element in the form.
+  let flow = $derived.by(() => {
+    let next = 1;
+    const emptyMap: Record<FlowField, number> = { salt: 0, passphrase: 0, site: 0 };
+    const filled: FlowField[] = [];
+
+    // Empty inputs first, in declared order.
+    for (const f of FLOW_FIELDS) {
+      if (valueOf(f) === '') {
+        emptyMap[f] = next++;
+      } else {
+        filled.push(f);
+      }
+    }
+    // Copy button immediately after the empty inputs.
+    const copyTab = next++;
+    // Then the already-filled inputs (still before username/toggle/advanced).
+    const filledMap: Record<FlowField, number> = { salt: 0, passphrase: 0, site: 0 };
+    for (const f of filled) {
+      filledMap[f] = next++;
+    }
+    // Merge: each field keeps its empty-index if empty, else its filled-index.
+    const map: Record<FlowField, number> = {
+      salt: emptyMap.salt || filledMap.salt,
+      passphrase: emptyMap.passphrase || filledMap.passphrase,
+      site: emptyMap.site || filledMap.site,
+    };
+    return { map, copyTab, afterCopy: next };
+  });
+
+  /** Tabindex for a flow input. */
+  function tabindexFor(field: FlowField): number {
+    return flow.map[field];
+  }
+
+  /** Tabindex for the Copy button — right after the empty inputs. */
+  function copyTabindex(): number {
+    return flow.copyTab;
+  }
+
+  /** Tabindex for elements that come after Copy (username, toggle, advanced). */
+  function tabindexAfterCopy(offset = 0): number {
+    return flow.afterCopy + offset;
+  }
+
+  /** Focus the first empty flow input (called once on mount). */
+  function focusFirstEmpty() {
+    for (const f of FLOW_FIELDS) {
+      if (valueOf(f) === '') {
+        document.getElementById(f)?.focus();
+        return;
+      }
+    }
+  }
+
   return {
     // reactive state (exposed as getters for use in runes-friendly way)
     get salt() { return salt; },
@@ -247,6 +322,10 @@ export function createGenerator(config: GeneratorConfig) {
     saveSiteOpts,
     loadDefaults,
     saveDefaults,
+    tabindexFor,
+    copyTabindex,
+    tabindexAfterCopy,
+    focusFirstEmpty,
   };
 }
 

@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MyPass</title>
     <style>
-      /* The popup is a fixed 320px wide panel. */
-      body { width: 320px; margin: 0; }
+      /* The popup is a fixed-width panel. 340px fits the glass cards with room
+         to breathe; taller than wide so all fields stay visible. */
+      html, body { margin: 0; padding: 0; }
+      body { width: 340px; min-height: 100vh; }
     </style>
   </head>
   <body>

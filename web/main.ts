@@ -9,16 +9,21 @@ import OptionsManager from '../src/ui/OptionsManager.svelte';
 import AppShell from './AppShell.svelte';
 import { createGenerator } from '../src/ui/generator.svelte';
 import { createSites } from '../src/ui/sites.svelte';
+import { initTheme, createThemeStore } from '../src/ui/theme.svelte';
+
+// Apply the saved theme before mounting to avoid a flash of the wrong scheme.
+initTheme();
 
 const appEl = document.getElementById('app')!;
 const gen = createGenerator({ persist: true });
 const sites = createSites();
+const theme = createThemeStore();
 
 async function start() {
   await gen.init();
   mount(AppShell, {
     target: appEl,
-    props: { gen, sites, PasswordForm, OptionsManager },
+    props: { gen, sites, theme, PasswordForm, OptionsManager },
   });
 }
 
